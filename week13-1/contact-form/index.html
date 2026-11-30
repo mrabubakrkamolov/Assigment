@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact Form with Validation | Week 13</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const INITIAL = { name: "", email: "", message: "" };
+
+        function FieldError({ id, message }) {
+            if (!message) return null;
+            return <p className="field-error" id={id} role="alert">{message}</p>;
+        }
+
+        function App() {
+            const [form, setForm] = useState(INITIAL);
+            const [errors, setErrors] = useState({});
+            const [sent, setSent] = useState(false);
+
+            function handleChange(event) {
+                const { name, value } = event.target;
+                setForm(previous => ({ ...previous, [name]: value }));
+
+                setErrors(previous => {
+                    if (!previous[name]) return previous;
+                    const next = { ...previous };
+                    delete next[name];
+                    return next;
+                });
+            }
+
+            function validate() {
+                const next = {};
+
+                if (!form.name.trim()) {
+                    next.name = "Name is required.";
+                }
+
+                if (!form.email.trim()) {
+                    next.email = "Email is required.";
+                } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) {
+                    next.email = "Enter a valid email address.";
+                }
+
+                if (!form.message.trim()) {
+                    next.message = "Message is required.";
+                }
+
+                return next;
+            }
+
+            function handleSubmit(event) {
+                event.preventDefault();
+                const found = validate();
+                setErrors(found);
+                if (Object.keys(found).length > 0) return;
+                setSent(true);
+            }
+
+            function startAgain() {
+                setForm(INITIAL);
+                setErrors({});
+                setSent(false);
+            }
+
+            return (
+                <div className="page">
+                    <div className="topbar">
+                        <a href="../../index.html">← Coursework home</a>
+                        <nav className="project-nav" aria-label="Week 13 projects">
+                            <a href="../index.html">Profile Editor</a>
+                            <a href="../multi-step-registration/index.html">Multi-Step</a>
+                            <a href="../course-feedback/index.html">Feedback</a>
+                            <a href="../bio-field/index.html">Bio Field</a>
+                            <a href="../contact-form/index.html">Contact</a>
+                            <a href="../skill-checklist/index.html">Skills</a>
+                        </nav>
+                        <span className="badge">Week 13 · Part 1</span>
+                    </div>
+
+                    <main className="card">
+                        <div className="card-web" aria-hidden="true"></div>
+
+                        <header className="hero">
+                            <div>
+                                <p className="kicker">Controlled form · validation</p>
+                                <h1>Contact <span>Us</span></h1>
+                                <p className="subtitle">
+                                    Have a question? Send us a message. Errors live in a single object and
+                                    are linked to each field with aria-describedby.
+                                </p>
+                            </div>
+                            <div className="thwip" aria-hidden="true">Send it!</div>
+                        </header>
+
+                        {sent ? (
+                            <section className="success-panel" aria-live="polite">
+                                <div className="success-mark" aria-hidden="true">🕸️</div>
+                                <h2>Message ready!</h2>
+                                <p>Thanks, {form.name.trim()}. Here is what you sent:</p>
+                                <div className="review-grid">
+                                    <div><span>Name</span><strong>{form.name}</strong></div>
+                                    <div><span>Email</span><strong>{form.email}</strong></div>
+                                    <div className="wide"><span>Message</span><strong>{form.message}</strong></div>
+                                </div>
+                                <button type="button" onClick={startAgain}>Write another message</button>
+                            </section>
+                        ) : (
+                            <section className="panel form-panel" aria-labelledby="contact-title">
+                                <div className="panel-heading">
+                                    <span className="panel-num">05</span>
+                                    <h2 id="contact-title">Send a message</h2>
+                                    <span className="required-note">All fields required</span>
+                                </div>
+
+                                <form onSubmit={handleSubmit} noValidate>
+                                    <div className="field-grid">
+                                        <div className="field">
+                                            <label htmlFor="name">Name</label>
+                                            <input
+                                                id="name"
+                                                name="name"
+                                                type="text"
+                                                value={form.name}
+                                                onChange={handleChange}
+                                                placeholder="your name"
+                                                aria-invalid={Boolean(errors.name)}
+                                                aria-describedby={errors.name ? "name-error" : undefined}
+                                            />
+                                            <FieldError id="name-error" message={errors.name} />
+                                        </div>
+
+                                        <div className="field">
+                                            <label htmlFor="email">Email</label>
+                                            <input
+                                                id="email"
+                                                name="email"
+                                                type="email"
+                                                value={form.email}
+                                                onChange={handleChange}
+                                                placeholder="example@email.com"
+                                                aria-invalid={Boolean(errors.email)}
+                                                aria-describedby={errors.email ? "email-error" : undefined}
+                                            />
+                                            <FieldError id="email-error" message={errors.email} />
+                                        </div>
+
+                                        <div className="field full">
+                                            <label htmlFor="message">Message</label>
+                                            <textarea
+                                                id="message"
+                                                name="message"
+                                                rows="6"
+                                                value={form.message}
+                                                onChange={handleChange}
+                                                placeholder="Write your message..."
+                                                aria-invalid={Boolean(errors.message)}
+                                                aria-describedby={errors.message ? "message-error" : undefined}
+                                            />
+                                            <FieldError id="message-error" message={errors.message} />
+                                        </div>
+                                    </div>
+
+                                    <button className="submit-btn" type="submit">Send Message</button>
+                                </form>
+                            </section>
+                        )}
+                    </main>
+
+                    <footer className="footer-note">
+                        Web Programming · K0126_002 · Week 13 · Part 1
+                    </footer>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+</body>
+
+</html>

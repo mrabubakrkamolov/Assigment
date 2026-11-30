@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Course Feedback Form | Week 13</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const INITIAL = {
+            studentName: "",
+            studentId: "",
+            rating: "",
+            topics: [],
+            comments: ""
+        };
+
+        const TOPICS = ["HTML", "CSS", "JavaScript", "Git", "React"];
+        const RATINGS = ["3", "4", "5"];
+
+        function FieldError({ id, message }) {
+            if (!message) return null;
+            return <p className="field-error" id={id} role="alert">{message}</p>;
+        }
+
+        function App() {
+            const [form, setForm] = useState(INITIAL);
+            const [errors, setErrors] = useState({});
+            const [sent, setSent] = useState(false);
+
+            function handleChange(event) {
+                const { name, type, value, checked } = event.target;
+
+                setForm(previous => {
+                    if (name === "topics") {
+                        return {
+                            ...previous,
+                            topics: checked
+                                ? [...previous.topics, value]
+                                : previous.topics.filter(topic => topic !== value)
+                        };
+                    }
+                    return { ...previous, [name]: value };
+                });
+
+                setErrors(previous => {
+                    if (!previous[name]) return previous;
+                    const next = { ...previous };
+                    delete next[name];
+                    return next;
+                });
+            }
+
+            function validate() {
+                const next = {};
+
+                if (!form.studentName.trim()) {
+                    next.studentName = "Student name is required.";
+                }
+                if (!/^\d{9}$/.test(form.studentId.trim())) {
+                    next.studentId = "Student ID must be exactly 9 digits.";
+                }
+                if (!form.rating) {
+                    next.rating = "Choose a rating.";
+                }
+                if (form.topics.length === 0) {
+                    next.topics = "Select at least one topic.";
+                }
+                if (!form.comments.trim()) {
+                    next.comments = "Comments are required.";
+                }
+
+                return next;
+            }
+
+            function handleSubmit(event) {
+                event.preventDefault();
+                const found = validate();
+                setErrors(found);
+                if (Object.keys(found).length > 0) return;
+                setSent(true);
+            }
+
+            function startAgain() {
+                setForm(INITIAL);
+                setErrors({});
+                setSent(false);
+            }
+
+            const remaining = 300 - form.comments.length;
+
+            return (
+                <div className="page">
+                    <div className="topbar">
+                        <a href="../../index.html">← Coursework home</a>
+                        <nav className="project-nav" aria-label="Week 13 projects">
+                            <a href="../index.html">Profile Editor</a>
+                            <a href="../multi-step-registration/index.html">Multi-Step</a>
+                            <a href="../course-feedback/index.html">Feedback</a>
+                            <a href="../bio-field/index.html">Bio Field</a>
+                            <a href="../contact-form/index.html">Contact</a>
+                            <a href="../skill-checklist/index.html">Skills</a>
+                        </nav>
+                        <span className="badge">Week 13 · Part 1</span>
+                    </div>
+
+                    <main className="card">
+                        <div className="card-web" aria-hidden="true"></div>
+
+                        <header className="hero">
+                            <div>
+                                <p className="kicker">Controlled form · rating &amp; checkboxes</p>
+                                <h1>Course <span>Feedback</span></h1>
+                                <p className="subtitle">
+                                    Share feedback about the course. This form uses one handler for text,
+                                    radio and checkbox fields, plus an errors object for validation.
+                                </p>
+                            </div>
+                            <div className="thwip" aria-hidden="true">Feedback!</div>
+                        </header>
+
+                        {sent ? (
+                            <section className="success-panel" aria-live="polite">
+                                <div className="success-mark" aria-hidden="true">🕸️</div>
+                                <h2>Thanks for the feedback!</h2>
+                                <p>Your response is ready below.</p>
+                                <div className="review-grid">
+                                    <div><span>Student</span><strong>{form.studentName}</strong></div>
+                                    <div><span>Student ID</span><strong>{form.studentId}</strong></div>
+                                    <div><span>Rating</span><strong>{"★".repeat(Number(form.rating))} ({form.rating}/5)</strong></div>
+                                </div>
+                                <div className="selection-tags">
+                                    {form.topics.map(topic => <span className="preview-skill" key={topic}>{topic}</span>)}
+                                </div>
+                                <p className="success-quote">“{form.comments}”</p>
+                                <button type="button" onClick={startAgain}>Send another response</button>
+                            </section>
+                        ) : (
+                            <section className="panel form-panel" aria-labelledby="feedback-title">
+                                <div className="panel-heading">
+                                    <span className="panel-num">03</span>
+                                    <h2 id="feedback-title">Please share your feedback</h2>
+                                    <span className="required-note">All fields required</span>
+                                </div>
+
+                                <form onSubmit={handleSubmit} noValidate>
+                                    <div className="field-grid">
+                                        <div className="field">
+                                            <label htmlFor="studentName">Student Name *</label>
+                                            <input
+                                                id="studentName"
+                                                name="studentName"
+                                                type="text"
+                                                value={form.studentName}
+                                                onChange={handleChange}
+                                                placeholder="your name"
+                                                aria-invalid={Boolean(errors.studentName)}
+                                                aria-describedby={errors.studentName ? "studentName-error" : undefined}
+                                            />
+                                            <FieldError id="studentName-error" message={errors.studentName} />
+                                        </div>
+
+                                        <div className="field">
+                                            <label htmlFor="studentId">Student ID *</label>
+                                            <input
+                                                id="studentId"
+                                                name="studentId"
+                                                type="text"
+                                                inputMode="numeric"
+                                                maxLength="9"
+                                                value={form.studentId}
+                                                onChange={handleChange}
+                                                placeholder="Enter 9-digit student ID"
+                                                aria-invalid={Boolean(errors.studentId)}
+                                                aria-describedby={errors.studentId ? "studentId-error" : undefined}
+                                            />
+                                            <FieldError id="studentId-error" message={errors.studentId} />
+                                        </div>
+
+                                        <fieldset className="field radio-field full">
+                                            <legend>Rating *</legend>
+                                            <div className="rating-row">
+                                                {RATINGS.map(rating => (
+                                                    <label className="radio-pill" key={rating} htmlFor={`rating-${rating}`}>
+                                                        <input
+                                                            id={`rating-${rating}`}
+                                                            name="rating"
+                                                            type="radio"
+                                                            value={rating}
+                                                            checked={form.rating === rating}
+                                                            onChange={handleChange}
+                                                            aria-invalid={Boolean(errors.rating)}
+                                                        />
+                                                        <span>{"★".repeat(Number(rating))} {rating} Stars</span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                            <FieldError id="rating-error" message={errors.rating} />
+                                        </fieldset>
+
+                                        <fieldset className="field check-field full">
+                                            <legend>Topics Covered Well *</legend>
+                                            <div className="check-grid">
+                                                {TOPICS.map(topic => (
+                                                    <label className="check-pill" key={topic} htmlFor={`topic-${topic}`}>
+                                                        <input
+                                                            id={`topic-${topic}`}
+                                                            name="topics"
+                                                            type="checkbox"
+                                                            value={topic}
+                                                            checked={form.topics.includes(topic)}
+                                                            onChange={handleChange}
+                                                        />
+                                                        <span>{topic}</span>
+                                                    </label>
+                                                ))}
+                                            </div>
+                                            <FieldError id="topics-error" message={errors.topics} />
+                                        </fieldset>
+
+                                        <div className="field full">
+                                            <div className="label-row">
+                                                <label htmlFor="comments">Comments *</label>
+                                                <span className="counter">{form.comments.length}/300 characters</span>
+                                            </div>
+                                            <textarea
+                                                id="comments"
+                                                name="comments"
+                                                rows="4"
+                                                maxLength="300"
+                                                value={form.comments}
+                                                onChange={handleChange}
+                                                placeholder="Write your comments..."
+                                                aria-invalid={Boolean(errors.comments)}
+                                                aria-describedby={"comments-count" + (errors.comments ? " comments-error" : "")}
+                                            />
+                                            <p className="counter-note" id="comments-count">
+                                                {remaining} characters remaining
+                                            </p>
+                                            <FieldError id="comments-error" message={errors.comments} />
+                                        </div>
+                                    </div>
+
+                                    <button className="submit-btn" type="submit">Submit Feedback</button>
+                                </form>
+                            </section>
+                        )}
+                    </main>
+
+                    <footer className="footer-note">
+                        Web Programming · K0126_002 · Week 13 · Part 1
+                    </footer>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+</body>
+
+</html>

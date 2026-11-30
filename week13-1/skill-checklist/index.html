@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skill Checklist with Counter | Week 13</title>
+    <link rel="stylesheet" href="../styles.css" />
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const SKILLS = ["HTML", "CSS", "JavaScript", "React", "Node.js", "Python"];
+        const LIMIT = 3;
+
+        function App() {
+            const [selected, setSelected] = useState([]);
+
+            function toggleSkill(skill) {
+                setSelected(previous => {
+                    if (previous.includes(skill)) {
+                        return previous.filter(item => item !== skill);
+                    }
+                    if (previous.length >= LIMIT) return previous;
+                    return [...previous, skill];
+                });
+            }
+
+            const atLimit = selected.length >= LIMIT;
+
+            return (
+                <div className="page">
+                    <div className="topbar">
+                        <a href="../../index.html">← Coursework home</a>
+                        <nav className="project-nav" aria-label="Week 13 projects">
+                            <a href="../index.html">Profile Editor</a>
+                            <a href="../multi-step-registration/index.html">Multi-Step</a>
+                            <a href="../course-feedback/index.html">Feedback</a>
+                            <a href="../bio-field/index.html">Bio Field</a>
+                            <a href="../contact-form/index.html">Contact</a>
+                            <a href="../skill-checklist/index.html">Skills</a>
+                        </nav>
+                        <span className="badge">Week 13 · Part 1</span>
+                    </div>
+
+                    <main className="card">
+                        <div className="card-web" aria-hidden="true"></div>
+
+                        <header className="hero">
+                            <div>
+                                <p className="kicker">Controlled checkboxes · derived value</p>
+                                <h1>Programming <span>Skills</span></h1>
+                                <p className="subtitle">
+                                    Select the skills you have learned. Choose up to three — the counter
+                                    and selection list are derived directly from state.
+                                </p>
+                            </div>
+                            <div className="thwip" aria-hidden="true">Pick 3!</div>
+                        </header>
+
+                        <div className="editor-layout">
+                            <section className="panel form-panel" aria-labelledby="skills-title">
+                                <div className="panel-heading">
+                                    <span className="panel-num">06</span>
+                                    <h2 id="skills-title">Select your skills</h2>
+                                    <span className={atLimit ? "required-note limit-on" : "required-note"}>
+                                        {atLimit ? "Limit reached" : `${LIMIT - selected.length} left`}
+                                    </span>
+                                </div>
+
+                                <div className="label-row">
+                                    <span className="counter-label">Selected Skills</span>
+                                    <span id="skill-count" className={atLimit ? "counter over" : "counter"}>
+                                        {selected.length} / {LIMIT}
+                                    </span>
+                                </div>
+                                <div className="counter-track" aria-hidden="true">
+                                    <span style={{ width: (selected.length / LIMIT) * 100 + "%" }} />
+                                </div>
+
+                                <fieldset className="field check-field skill-checks">
+                                    <legend className="sr-only">Programming skills</legend>
+                                    <div className="check-grid">
+                                        {SKILLS.map(skill => {
+                                            const checked = selected.includes(skill);
+                                            return (
+                                                <label
+                                                    className={"check-pill" + (checked ? " checked" : "") + (atLimit && !checked ? " muted" : "")}
+                                                    key={skill}
+                                                    htmlFor={`skill-${skill}`}
+                                                >
+                                                    <input
+                                                        id={`skill-${skill}`}
+                                                        type="checkbox"
+                                                        value={skill}
+                                                        checked={checked}
+                                                        disabled={atLimit && !checked}
+                                                        onChange={() => toggleSkill(skill)}
+                                                        aria-describedby="skill-count"
+                                                    />
+                                                    <span>{skill}</span>
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                </fieldset>
+
+                                <div className="button-row">
+                                    <button type="button" onClick={() => setSelected([])} disabled={selected.length === 0}>
+                                        Clear all
+                                    </button>
+                                </div>
+                            </section>
+
+                            <aside className="preview-panel" aria-live="polite">
+                                <div className="panel-heading">
+                                    <span className="panel-num">↗</span>
+                                    <h2>Your Selection</h2>
+                                </div>
+
+                                <div className="selection-panel">
+                                    {selected.length === 0 ? (
+                                        <div className="empty-selection">
+                                            <div className="spider-mark" aria-hidden="true">🕷️</div>
+                                            <p>No skills selected yet.</p>
+                                        </div>
+                                    ) : (
+                                        <div className="selection-tags">
+                                            {selected.map(skill => (
+                                                <span className="preview-skill" key={skill}>{skill}</span>
+                                            ))}
+                                        </div>
+                                    )}
+                                    <p className="selection-line">
+                                        {selected.length === 0
+                                            ? "Pick up to three skills."
+                                            : selected.join(", ")}
+                                    </p>
+                                </div>
+                            </aside>
+                        </div>
+                    </main>
+
+                    <footer className="footer-note">
+                        Web Programming · K0126_002 · Week 13 · Part 1
+                    </footer>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+    </script>
+</body>
+
+</html>
