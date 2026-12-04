@@ -11,7 +11,7 @@ Live site: <https://mrabubakrkamolov.github.io/Assigment/week14-1/>
   `{ data, loading, error, reload }`, aborts stale requests with
   `AbortController`, checks `res.ok`, and handles `204 No Content`.
 - **Projects page** — fetches
-  `https://api.github.com/users/mrabubakrkamolov/repos?sort=updated&per_page=100`
+  `https://api.github.com/users/mrabubakrkamolov/repos?sort=updated&per_page=10`
   and renders a card per repo with name, description, language badge, stars,
   forks, topics, GitHub link and live-demo link.
 - **Language filter** — `All | JavaScript | CSS | Python` using `useState` and
@@ -23,8 +23,8 @@ Live site: <https://mrabubakrkamolov.github.io/Assigment/week14-1/>
   shows the avatar, bio, followers, following, public repos and profile facts.
 - **Deployed** to GitHub Pages under `week14-1/`.
 
-`per_page=100` is used instead of `10` so the language filter can see every
-public repo on the account, not only the ten most recently updated.
+The Projects page asks for the ten most recently updated repos, exactly as the
+homework specifies. Repos outside that window are still reachable on GitHub.
 
 ## Structure
 
