@@ -52,18 +52,23 @@
   <body>
     <script>
       (function () {
-        var spaBase = "/Assigment/week13-2/";
+        var spaBases = ["/Assigment/week13-2/", "/Assigment/week14-1/"];
         var path = window.location.pathname;
 
-        if (path.indexOf(spaBase) === 0) {
-          var route =
-            path.slice(spaBase.length) +
-            window.location.search +
-            window.location.hash;
+        for (var i = 0; i < spaBases.length; i += 1) {
+          var spaBase = spaBases[i];
 
-          window.location.replace(
-            spaBase + "?redirect=" + encodeURIComponent(route),
-          );
+          if (path.indexOf(spaBase) === 0) {
+            var route =
+              path.slice(spaBase.length) +
+              window.location.search +
+              window.location.hash;
+
+            window.location.replace(
+              spaBase + "?redirect=" + encodeURIComponent(route),
+            );
+            return;
+          }
         }
       })();
     </script>
