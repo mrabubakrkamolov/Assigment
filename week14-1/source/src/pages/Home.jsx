@@ -27,6 +27,18 @@ const exploreCards = [
     title: "About",
     text: "The GitHub profile endpoint: avatar, bio, followers and public repo count.",
   },
+  {
+    to: "/exercises",
+    number: "04",
+    title: "Exercises 1-4",
+    text: "Study Guide practice: async effects, fetch on mount, JSON parsing and response inspection.",
+  },
+  {
+    to: "/explorer",
+    number: "05",
+    title: "Repo Explorer",
+    text: "Practice challenge: search any GitHub username and browse their latest repositories.",
+  },
 ];
 
 function Home() {

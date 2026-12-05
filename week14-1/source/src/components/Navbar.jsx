@@ -6,6 +6,8 @@ const links = [
   { to: "/", label: "Home", end: true },
   { to: "/projects", label: "Projects" },
   { to: "/about", label: "About" },
+  { to: "/exercises", label: "Exercises 1-4" },
+  { to: "/explorer", label: "Repo Explorer" },
 ];
 
 function Navbar() {
