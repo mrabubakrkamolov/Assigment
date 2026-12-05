@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Week 14 Exercises 1-4 | Abu Bakr</title>
+    <meta name="description" content="Week 14 practice exercises: async effects, fetching, JSON parsing, and response inspection." />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>ABU BAKR<small>WEEK 14 · PRACTICE</small></span>
+      </a>
+      <nav class="top-links">
+        <a href="../">Portfolio</a>
+        <a class="active" href="./">Exercises 1-4</a>
+        <a href="../explorer/">Repo Explorer</a>
+        <a class="ghost-link" href="../../">Assignments</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <div class="wrap">
+        <div class="page-head">
+          <p class="kicker">Week 14 · Practice Exercises</p>
+          <h1>Exercises 1–4.</h1>
+          <p>Async effects, fetching on mount, parsing JSON and checking responses. Each exercise has the answer, the code and a live demo (from the Week 14 Study Guide).</p>
+        </div>
+
+        <div class="exercise-list">
+          <article class="exercise-card">
+            <p class="exercise-num">Exercise 1</p>
+            <h2>Why can't the useEffect callback be async?</h2>
+            <p class="exercise-question">Why can't you mark the <code>useEffect</code> callback itself as <code>async</code>?</p>
+            <div class="answer-block">
+              <button type="button" class="btn-ghost answer-toggle" aria-expanded="false">Show answer</button>
+              <div class="answer-body" hidden>
+                <p>An effect callback must return either a <strong>cleanup function</strong> or <code>undefined</code>. An <code>async</code> function always returns a <strong>Promise</strong>, so React would treat that Promise as the cleanup. Define an inner <code>async</code> function and call it inside the effect instead, then return a real cleanup (for example <code>controller.abort()</code>).</p>
+              </div>
+            </div>
+            <div class="code-panel">
+              <p class="panel-kicker">Code</p>
+              <pre class="code-block"><code>// Wrong: the callback returns a Promise, so cleanup is lost
+useEffect(async () =&gt; {
+  const res = await fetch(url);
+  setData(await res.json());
+}, [url]);
+
+// Right: an inner async function, and a real cleanup
+useEffect(() =&gt; {
+  const controller = new AbortController();
+  const load = async () =&gt; {
+    const res = await fetch(url, { signal: controller.signal });
+    setData(await res.json());
+  };
+  load();
+  return () =&gt; controller.abort();
+}, [url]);</code></pre>
+            </div>
+            <div class="demo-panel">
+              <p class="panel-kicker">Try it live</p>
+              <p class="demo-label">What does each effect callback return to React?</p>
+              <div class="demo-actions">
+                <button type="button" class="btn-ghost" id="ex1-async">useEffect(async () =&gt; ...)</button>
+                <button type="button" class="btn" id="ex1-sync">useEffect(() =&gt; return cleanup)</button>
+              </div>
+              <pre class="demo-output" id="ex1-out">Click a button to call the callback.</pre>
+            </div>
+          </article>
+
+          <article class="exercise-card">
+            <p class="exercise-num">Exercise 2</p>
+            <h2>Fetch post #1 on mount</h2>
+            <p class="exercise-question">Write a component that fetches post #1 from JSONPlaceholder when it mounts, and shows the title or an error message.</p>
+            <div class="answer-block">
+              <button type="button" class="btn-ghost answer-toggle" aria-expanded="false">Show answer</button>
+              <div class="answer-body" hidden>
+                <p>Use the three-state pattern (<code>loading</code>, <code>error</code>, <code>post</code>) inside <code>useEffect</code>. Check <code>res.ok</code>, ignore <code>AbortError</code>, and only clear loading when the request was not aborted.</p>
+              </div>
+            </div>
+            <div class="code-panel">
+              <p class="panel-kicker">Code</p>
+              <pre class="code-block"><code>function PostDetail() {
+  const [post, setPost] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    const controller = new AbortController();
+    const load = async () =&gt; {
+      try {
+        const res = await fetch(
+          'https://jsonplaceholder.typicode.com/posts/1',
+          { signal: controller.signal }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        setPost(data);
+      } catch (e) {
+        if (e.name !== 'AbortError') setError(e.message);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+    load();
+    return () =&gt; controller.abort();
+  }, []);
+
+  if (loading) return &lt;p&gt;Loading...&lt;/p&gt;;
+  if (error)   return &lt;p&gt;Error: {error}&lt;/p&gt;;
+  return &lt;h2&gt;{post.title}&lt;/h2&gt;;
+}</code></pre>
+            </div>
+            <div class="demo-panel">
+              <p class="panel-kicker">Try it live</p>
+              <div class="demo-actions">
+                <button type="button" class="btn" id="ex2-ok">Fetch post #1</button>
+                <button type="button" class="btn-ghost" id="ex2-404">Try post #9999 (404)</button>
+              </div>
+              <div class="demo-output" id="ex2-out"><p class="demo-status">Click a button to run the fetch.</p></div>
+            </div>
+          </article>
+
+          <article class="exercise-card">
+            <p class="exercise-num">Exercise 3</p>
+            <h2>JSON.parse(text) vs response.json()</h2>
+            <p class="exercise-question">What is the difference between <code>JSON.parse(text)</code> and <code>response.json()</code>?</p>
+            <div class="answer-block">
+              <button type="button" class="btn-ghost answer-toggle" aria-expanded="false">Show answer</button>
+              <div class="answer-body" hidden>
+                <p><code>JSON.parse(text)</code> is <strong>synchronous</strong> — it parses a JSON string you already have. <code>response.json()</code> reads the <code>Response</code> body stream and parses it as JSON, returning a <strong>Promise</strong>. It also fails on an empty body (like a <code>204 No Content</code> response).</p>
+              </div>
+            </div>
+            <div class="code-panel">
+              <p class="panel-kicker">Code</p>
+              <pre class="code-block"><code>// Fetch API: reads the body stream, returns a Promise
+const data = await res.json();
+
+// Same result, more steps
+const text = await res.text();   // string
+const same = JSON.parse(text);   // synchronous
+
+// JSON.parse on a string you already have
+JSON.parse('{ "id": 1 }');       // { id: 1 }
+JSON.parse('{ id: 1 }');         // SyntaxError</code></pre>
+            </div>
+            <div class="demo-panel">
+              <p class="panel-kicker">Try it live</p>
+              <div class="demo-actions">
+                <button type="button" class="btn" id="ex3-fetch">Fetch post #1 both ways</button>
+                <button type="button" class="btn-ghost" id="ex3-parse">Run JSON.parse()</button>
+              </div>
+              <div class="demo-split">
+                <div>
+                  <p class="demo-label">await res.json()</p>
+                  <pre class="demo-output" id="ex3-json">not run yet</pre>
+                </div>
+                <div>
+                  <p class="demo-label">JSON.parse(await res.text())</p>
+                  <pre class="demo-output" id="ex3-text">not run yet</pre>
+                </div>
+              </div>
+              <p class="demo-label">JSON.parse(text) is synchronous on a string you already have:</p>
+              <pre class="demo-output" id="ex3-sync">-&gt; click "Run JSON.parse()"</pre>
+            </div>
+          </article>
+
+          <article class="exercise-card">
+            <p class="exercise-num">Exercise 4</p>
+            <h2>Check the status code and content-type</h2>
+            <p class="exercise-question">Your fetch succeeds (HTTP 200) but the data looks wrong. How would you check the status code and content-type programmatically?</p>
+            <div class="answer-block">
+              <button type="button" class="btn-ghost answer-toggle" aria-expanded="false">Show answer</button>
+              <div class="answer-body" hidden>
+                <p>Inspect <code>res.status</code> / <code>res.ok</code> and read the <code>content-type</code> header before parsing. If the type is not JSON, throw a clear error instead of calling <code>res.json()</code> blindly.</p>
+              </div>
+            </div>
+            <div class="code-panel">
+              <p class="panel-kicker">Code</p>
+              <pre class="code-block"><code>const res = await fetch('/api/data');
+console.log(res.status);                      // e.g. 200, 404, 500
+console.log(res.headers.get('content-type')); // e.g. "application/json"
+if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
+
+const type = res.headers.get('content-type') ?? '';
+if (!type.includes('application/json')) {
+  throw new Error(`Expected JSON but got ${type}`);
+}
+const data = await res.json();</code></pre>
+            </div>
+            <div class="demo-panel">
+              <p class="panel-kicker">Try it live</p>
+              <div class="demo-actions">
+                <button type="button" class="btn" id="ex4-json">JSON post (200)</button>
+                <button type="button" class="btn-ghost" id="ex4-404">Missing post (404)</button>
+                <button type="button" class="btn-ghost" id="ex4-html">HTML page (200, not JSON)</button>
+              </div>
+              <div id="ex4-out" class="demo-output"><p class="demo-status">Choose a request to inspect.</p></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div><span class="footer-brand">ABU BAKR</span><p>Week 14 · Exercises 1-4</p></div>
+      <p>React concepts + Fetch API · 2026</p>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

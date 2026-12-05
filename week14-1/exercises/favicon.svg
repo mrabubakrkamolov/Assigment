@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Spider mask">
+  <rect width="64" height="64" rx="14" fill="#0a1a42" />
+  <path d="M32 6c13 0 22 10 22 24 0 15-9 28-22 28S10 45 10 30C10 16 19 6 32 6Z" fill="#e62429" />
+  <g stroke="#7a0a12" stroke-width="1.4" fill="none" opacity=".55">
+    <path d="M14 24c8-4 28-4 36 0M13 36c9-3 29-3 38 0M24 10c-3 12-3 30 2 44M40 10c3 12 3 30-2 44" />
+  </g>
+  <path d="M19 27c4-4 9-4 12 1-3 5-8 6-12 2Z" fill="#fff" />
+  <path d="M45 27c-4-4-9-4-12 1 3 5 8 6 12 2Z" fill="#fff" />
+</svg>

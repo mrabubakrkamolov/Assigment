@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Week 14 Repo Explorer | Abu Bakr</title>
+    <meta name="description" content="Week 14 practice challenge: search any GitHub username and browse their latest repositories." />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="../">
+        <span class="brand-mark" aria-hidden="true">A</span>
+        <span>ABU BAKR<small>WEEK 14 · PRACTICE</small></span>
+      </a>
+      <nav class="top-links">
+        <a href="../">Portfolio</a>
+        <a href="../exercises/">Exercises 1-4</a>
+        <a class="active" href="./">Repo Explorer</a>
+        <a class="ghost-link" href="../../">Assignments</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <div class="wrap">
+        <div class="page-head">
+          <p class="kicker">Week 14 · Practice Challenge</p>
+          <h1>GitHub Repository Explorer.</h1>
+          <p>Type a GitHub username to see their 10 most recently updated public repositories. Handles loading, 404s and rate limits.</p>
+        </div>
+
+        <form class="explorer-form" id="search-form">
+          <label class="explorer-label" for="gh-username">GitHub username</label>
+          <div class="explorer-row">
+            <span class="explorer-at" aria-hidden="true">@</span>
+            <input id="gh-username" class="explorer-input" placeholder="octocat" autocomplete="off" spellcheck="false" />
+            <button type="submit" class="btn" id="search-btn">Search</button>
+          </div>
+          <div class="suggestions">
+            <span>Try:</span>
+            <button type="button" class="chip" data-user="octocat">octocat</button>
+            <button type="button" class="chip" data-user="gaearon">gaearon</button>
+            <button type="button" class="chip" data-user="sindresorhus">sindresorhus</button>
+            <button type="button" class="chip" data-user="mrabubakrkamolov">mrabubakrkamolov</button>
+          </div>
+        </form>
+
+        <div id="explorer-root">
+          <div class="empty-box">
+            <p class="state-kicker">Ready</p>
+            <h2>Search for a username.</h2>
+            <p>Enter any GitHub username to load their 10 most recently updated public repositories.</p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div><span class="footer-brand">ABU BAKR</span><p>Week 14 · Repo Explorer</p></div>
+      <p>Fetch API + GitHub REST API · 2026</p>
+    </footer>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

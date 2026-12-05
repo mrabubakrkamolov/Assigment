@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { GITHUB_PROFILE } from "../config";
 
@@ -6,8 +6,6 @@ const links = [
   { to: "/", label: "Home", end: true },
   { to: "/projects", label: "Projects" },
   { to: "/about", label: "About" },
-  { to: "/exercises", label: "Exercises 1-4" },
-  { to: "/explorer", label: "Repo Explorer" },
 ];
 
 function Navbar() {
@@ -22,7 +20,7 @@ function Navbar() {
         </span>
         <span className="logo-text">
           ABU BAKR
-          <small>WEEK 14 · GITHUB API</small>
+          <small>WEEK 14 ┬╖ GITHUB API</small>
         </span>
       </Link>
 
@@ -33,7 +31,7 @@ function Navbar() {
         aria-label="Toggle navigation"
         aria-expanded={menuOpen}
       >
-        {menuOpen ? "✕" : "☰"}
+        {menuOpen ? "тЬХ" : "тШ░"}
       </button>
 
       <nav className={menuOpen ? "nav-links open" : "nav-links"}>
@@ -55,7 +53,7 @@ function Navbar() {
           target="_blank"
           rel="noreferrer"
         >
-          GitHub ↗
+          GitHub тЖЧ
         </a>
       </nav>
     </header>

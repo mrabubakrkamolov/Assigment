@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+﻿import { Link } from "react-router-dom";
 import ErrorMessage from "../components/ErrorMessage";
 import useFetch from "../hooks/useFetch";
 import {
@@ -27,18 +27,6 @@ const exploreCards = [
     title: "About",
     text: "The GitHub profile endpoint: avatar, bio, followers and public repo count.",
   },
-  {
-    to: "/exercises",
-    number: "04",
-    title: "Exercises 1-4",
-    text: "Study Guide practice: async effects, fetch on mount, JSON parsing and response inspection.",
-  },
-  {
-    to: "/explorer",
-    number: "05",
-    title: "Repo Explorer",
-    text: "Practice challenge: search any GitHub username and browse their latest repositories.",
-  },
 ];
 
 function Home() {
@@ -57,22 +45,22 @@ function Home() {
   const stats = [
     {
       label: "Public repos",
-      value: profile.data ? profile.data.public_repos : "—",
+      value: profile.data ? profile.data.public_repos : "тАФ",
       detail: "read from /users/:username",
     },
     {
       label: "Followers",
-      value: profile.data ? profile.data.followers : "—",
+      value: profile.data ? profile.data.followers : "тАФ",
       detail: "the profile endpoint",
     },
     {
       label: "Total stars",
-      value: repos.data ? totalStars : "—",
+      value: repos.data ? totalStars : "тАФ",
       detail: "summed across the repo list",
     },
     {
       label: "Languages",
-      value: repos.data ? languageCount : "—",
+      value: repos.data ? languageCount : "тАФ",
       detail: "distinct values of repo.language",
     },
   ];
@@ -82,7 +70,7 @@ function Home() {
       <section className="hero">
         <div className="section-container hero-grid">
           <div className="hero-copy">
-            <p className="kicker">Week 14 · API Integration</p>
+            <p className="kicker">Week 14 ┬╖ API Integration</p>
 
             <h1>
               Friendly neighborhood <span>developer.</span>
@@ -110,7 +98,7 @@ function Home() {
               <a href={GITHUB_PROFILE} target="_blank" rel="noreferrer">
                 @{GITHUB_USERNAME}
               </a>{" "}
-              · no hardcoded project list
+              ┬╖ no hardcoded project list
             </p>
           </div>
 
@@ -120,7 +108,7 @@ function Home() {
 
             {profile.loading ? (
               <p className="hero-card-muted">
-                Connecting to api.github.com…
+                Connecting to api.github.comтАж
               </p>
             ) : null}
 
@@ -147,14 +135,14 @@ function Home() {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      @{profile.data.login} ↗
+                      @{profile.data.login} тЖЧ
                     </a>
                   </div>
                 </div>
 
                 <p className="hero-card-bio">
                   {profile.data.bio ||
-                    "No bio on GitHub yet — but the repositories tell the story."}
+                    "No bio on GitHub yet тАФ but the repositories tell the story."}
                 </p>
 
                 <div className="hero-mini-stats">
@@ -167,7 +155,7 @@ function Home() {
                     <span>Followers</span>
                   </div>
                   <div>
-                    <strong>{repos.data ? totalStars : "—"}</strong>
+                    <strong>{repos.data ? totalStars : "тАФ"}</strong>
                     <span>Stars</span>
                   </div>
                 </div>
@@ -181,7 +169,7 @@ function Home() {
         <div className="section-container">
           <div className="stats-head">
             <p className="kicker">At a glance</p>
-            <span>Fetched live · not cached</span>
+            <span>Fetched live ┬╖ not cached</span>
           </div>
 
           <div className="stats-grid">
@@ -224,7 +212,7 @@ function Home() {
                 <span className="explore-number">{card.number}</span>
                 <h2>{card.title}</h2>
                 <p>{card.text}</p>
-                <span className="explore-arrow">Open →</span>
+                <span className="explore-arrow">Open тЖТ</span>
               </Link>
             ))}
           </div>
