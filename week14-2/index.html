@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Week 14_2 Node.js Challenge | Abu Bakr</title>
+  <meta name="description" content="Week 14 Node.js challenge: HTTP server, grades calculator, exercises, and personal page update." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --red:#e62429; --red-dark:#b31217; --red-deep:#7f0b12;
+      --blue:#2457d6; --blue-dark:#163a93; --blue-deep:#0c1f4f;
+      --black:#0b0d12; --ink:#12141a; --white:#ffffff;
+      --bg:#f6f3f2; --paper:#ffffff; --muted:#4f5868; --line:#d7dbe3; --line2:#e8ebf0;
+      --good:#1f8f5f; --bad:#d73737;
+      --radius:14px; --shadow:0 10px 28px rgba(11,13,18,.10);
+      --mono:"Cascadia Code",Consolas,ui-monospace,monospace;
+      --sans:"DM Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+      --display:"Space Grotesk","DM Sans",sans-serif;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;font-family:var(--sans);color:var(--ink);line-height:1.55;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(230,36,41,.16), transparent 28%),
+        radial-gradient(circle at 88% 8%, rgba(36,87,214,.18), transparent 30%),
+        linear-gradient(180deg,#fbf8f8 0%, #f2f4f9 100%);
+      min-height:100vh;
+    }
+    /* subtle web overlay */
+    body::before{
+      content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.18;
+      background-image:
+        radial-gradient(circle at center, transparent 0 22px, rgba(11,13,18,.55) 22.5px, transparent 23.5px),
+        linear-gradient(0deg, transparent 49.5%, rgba(11,13,18,.35) 50%, transparent 50.5%),
+        linear-gradient(90deg, transparent 49.5%, rgba(11,13,18,.35) 50%, transparent 50.5%),
+        linear-gradient(45deg, transparent 49.6%, rgba(11,13,18,.18) 50%, transparent 50.4%),
+        linear-gradient(-45deg, transparent 49.6%, rgba(11,13,18,.18) 50%, transparent 50.4%);
+      background-size:120px 120px;
+      mask-image:linear-gradient(180deg, rgba(0,0,0,.7), rgba(0,0,0,.15) 35%, rgba(0,0,0,.25));
+    }
+    .topbar,.hero,.section,.footer{position:relative;z-index:1}
+    a{color:var(--blue-dark);text-decoration:none} a:hover{text-decoration:underline}
+    code,pre,.mono{font-family:var(--mono)}
+    code{font-size:.9em;background:#f3f5f9;padding:1px 6px;border-radius:5px;border:1px solid #dfe5f2;color:#0f2f7a}
+    .wrap{width:min(1120px,calc(100% - 40px));margin:0 auto}
+
+    .topbar{position:sticky;top:0;z-index:30;background:rgba(11,13,18,.95);backdrop-filter:blur(10px);border-bottom:3px solid var(--red)}
+    .topbar-inner{display:flex;align-items:center;gap:20px;min-height:68px;padding:10px 0}
+    .brand{font-family:var(--display);font-weight:700;font-size:1.5rem;color:var(--white);letter-spacing:-.02em;margin-right:10px;
+      background:linear-gradient(135deg,var(--red),#ff5a5f);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .brand:hover{text-decoration:none;filter:brightness(1.1)}
+    .nav{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+    .nav a{color:#d7deea;font-size:.9rem;font-weight:700;letter-spacing:.01em}
+    .nav a:hover{color:var(--white);text-decoration:none}
+    .nav-right{margin-left:auto;color:#fff !important;background:rgba(36,87,214,.25);padding:8px 12px;border-radius:8px;border:1px solid rgba(255,255,255,.16)}
+    .nav-right:hover{background:rgba(230,36,41,.35)}
+
+    .hero{padding:58px 0 30px;border-bottom:1px solid var(--line);
+      background:
+        linear-gradient(135deg, rgba(11,13,18,.96) 0%, rgba(22,58,147,.92) 52%, rgba(179,18,23,.92) 100%);
+      color:var(--white); overflow:hidden}
+    .hero::after{
+      content:"";position:absolute;right:-60px;top:-60px;width:320px;height:320px;border-radius:50%;
+      border:2px solid rgba(255,255,255,.10);box-shadow:0 0 0 28px rgba(255,255,255,.04),0 0 0 60px rgba(255,255,255,.03),0 0 0 100px rgba(255,255,255,.02);
+      pointer-events:none;
+    }
+    .eyebrow{margin:0 0 14px;font-size:.78rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#ffd4d6}
+    .eyebrow .sep{margin:0 10px;color:#8fb0ff}
+    h1{margin:0;font-family:var(--display);font-size:clamp(2.8rem,7vw,5rem);line-height:.92;letter-spacing:-.03em;max-width:760px;text-transform:uppercase}
+    h1 .muted{color:#9ec1ff;-webkit-text-stroke:0px}
+    .hero-lead{max-width:720px;margin:24px 0 0;color:#e6ebf5;font-size:1.05rem}
+    .hero-meta{display:flex;flex-wrap:wrap;gap:14px 28px;margin-top:30px;align-items:flex-end}
+    .meta-label{display:block;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#9ec1ff;margin-bottom:4px}
+    .meta-value{font-size:1rem;font-weight:700;color:#fff}
+    .steps{display:flex;gap:10px;flex-wrap:wrap;margin-left:auto}
+    .step{font-size:.82rem;color:#eef2fb;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);padding:8px 12px;border-radius:999px}
+    .step b{color:#fff;background:var(--red);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:.72rem;margin-right:4px}
+
+    .section{padding:46px 0;border-bottom:1px solid #d6dce8}
+    .section:nth-of-type(even){background:linear-gradient(180deg, rgba(36,87,214,.04), rgba(230,36,41,.02));}
+    .kicker{margin:0 0 10px;font-size:.74rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red-dark)}
+    h2{margin:0;font-family:var(--display);font-size:clamp(1.8rem,4vw,2.9rem);line-height:1.02;letter-spacing:-.02em;color:var(--black)}
+    .section-desc{margin:10px 0 0;color:var(--muted);max-width:760px}
+
+    .task-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:24px}
+    .card{background:var(--paper);border:2px solid #1a1f2b;border-radius:var(--radius);padding:22px;box-shadow:6px 6px 0 rgba(36,87,214,.18);position:relative;overflow:hidden}
+    .card::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:linear-gradient(90deg,var(--red),var(--blue))}
+    .card-num{margin:0 0 14px;font-size:.76rem;font-weight:800;letter-spacing:.08em;color:var(--blue-dark);text-transform:uppercase}
+    .card h3{margin:0 0 10px;font-size:1.35rem;line-height:1.2;font-family:var(--display);letter-spacing:-.01em;color:var(--black)}
+    .card p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
+    .card-link{font-size:.88rem;font-weight:800;color:var(--red-dark)}
+    .card-link:hover{color:var(--blue-dark)}
+
+    .server-layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);gap:20px;align-items:start;margin-top:24px}
+    .panel{background:var(--paper);border:2px solid #1a1f2b;border-radius:var(--radius);box-shadow:6px 6px 0 rgba(230,36,41,.12);overflow:hidden}
+    .panel-head{padding:16px 20px;border-bottom:2px solid #e6e9ef;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;background:linear-gradient(180deg,#fff,#f7f9fc)}
+    .panel-title{margin:0;font-size:.8rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--black)}
+    .port-pill{font-size:.8rem;color:var(--blue-dark);background:#eef4ff;border:1px solid #cddcff;padding:6px 10px;border-radius:999px;font-weight:600}
+    .route-list{padding:10px}
+    .route-btn{width:100%;display:flex;align-items:center;gap:14px;padding:14px 12px;border:1px solid transparent;background:transparent;border-radius:10px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:all .15s ease}
+    .route-btn:hover{background:#f7f9fd;border-color:#dbe5f7}
+    .route-btn.active{background:linear-gradient(90deg, rgba(230,36,41,.10), rgba(36,87,214,.10));border-color:#cfd9ee;box-shadow:inset 4px 0 0 var(--red)}
+    .method{font-family:var(--mono);font-size:.72rem;font-weight:800;color:#fff;background:var(--blue);border:1px solid var(--blue-dark);padding:5px 8px;border-radius:7px;min-width:44px;text-align:center}
+    .route-path{font-family:var(--mono);font-size:.95rem;font-weight:700;min-width:72px;color:var(--black)}
+    .route-desc{color:var(--muted);font-size:.86rem;margin-left:auto}
+    .preview{padding:20px}
+    .status-line{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:.88rem;color:var(--muted);flex-wrap:wrap}
+    .dot{width:11px;height:11px;border-radius:50%;background:#9aa3b2;flex:0 0 auto;border:2px solid #fff;box-shadow:0 0 0 1px #c8ced8}
+    .dot.ok{background:#1fba6a;box-shadow:0 0 0 1px #8fd8b3} .dot.err{background:var(--red);box-shadow:0 0 0 1px #f1a7ab}
+    .status-code{font-family:var(--mono);font-weight:800;color:var(--black)}
+    .response-box{margin:0;min-height:220px;padding:18px;border-radius:12px;background:#0d1118;color:#eef3ff;border:2px solid #24314f;overflow:auto;font-size:.84rem;line-height:1.7;white-space:pre-wrap;word-break:break-word;box-shadow:inset 0 0 0 1px rgba(36,87,214,.35)}
+    .hint{margin-top:14px;color:var(--muted);font-size:.82rem}
+
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 16px}
+    .btn{appearance:none;border:2px solid #1a1f2b;background:#fff;color:var(--black);padding:10px 14px;border-radius:10px;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 rgba(11,13,18,.12);transition:transform .06s ease}
+    .btn:hover{transform:translate(-1px,-1px)} .btn:active{transform:translate(1px,1px);box-shadow:1px 1px 0 rgba(11,13,18,.12)}
+    .btn.primary{background:linear-gradient(135deg,var(--red),var(--red-dark));color:#fff;border-color:#7f0b12;box-shadow:3px 3px 0 rgba(36,87,214,.28)}
+    .table-wrap{overflow:auto;background:var(--paper);border:2px solid #1a1f2b;border-radius:var(--radius);box-shadow:6px 6px 0 rgba(36,87,214,.12)}
+    table{width:100%;border-collapse:collapse;min-width:700px}
+    th,td{padding:14px 16px;text-align:left;border-bottom:1px solid #dde3ee;vertical-align:middle}
+    th{font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,var(--blue-dark),var(--blue))}
+    tr:last-child td{border-bottom:0}
+    tbody tr:hover{background:#fafbfd}
+    .cell-input{width:100%;min-width:90px;padding:10px 12px;border:1px solid #c8d3e6;border-radius:9px;font:inherit;font-size:.92rem;color:var(--ink);background:#fff}
+    .cell-input:focus{outline:2px solid #bfd3ff;border-color:var(--blue)}
+    .cell-input.num{max-width:110px}.name-input{min-width:170px}
+    .muted-note{color:var(--muted);font-size:.86rem;margin:12px 0 0}
+
+    .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:0 0 18px}
+    .stat{background:var(--paper);border:2px solid #1a1f2b;border-radius:var(--radius);padding:20px;box-shadow:5px 5px 0 rgba(230,36,41,.10)}
+    .stat-label{display:block;font-size:.74rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#5a6578;margin-bottom:8px}
+    .stat-value{font-family:var(--display);font-size:2.3rem;line-height:1;letter-spacing:-.02em;color:var(--blue-dark)}
+    .grade-pill{display:inline-flex;align-items:center;justify-content:center;min-width:36px;padding:6px 10px;border-radius:999px;font-weight:800;font-size:.8rem;border:1px solid transparent}
+    .grade-A{background:#e7f7ef;color:#157a50;border-color:#bde5ce}.grade-B{background:#eaf1ff;color:#1f4fbf;border-color:#c9d8fb}
+    .grade-C{background:#fff8df;color:#9a6700;border-color:#f0dea0}.grade-D{background:#fff0e8;color:#c4541a;border-color:#f5ccb8}.grade-F{background:#fdebec;color:#c81f2a;border-color:#f3bfc3}
+
+    .scale-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:22px}
+    .scale-card{background:var(--paper);border:2px solid #1a1f2b;border-radius:var(--radius);padding:20px;box-shadow:4px 4px 0 rgba(11,13,18,.08)}
+    .scale-card:nth-child(1) .scale-grade{color:#157a50}.scale-card:nth-child(2) .scale-grade{color:var(--blue)}
+    .scale-card:nth-child(3) .scale-grade{color:#b07a00}.scale-card:nth-child(4) .scale-grade{color:#d45a1a}.scale-card:nth-child(5) .scale-grade{color:var(--red)}
+    .scale-grade{font-family:var(--display);font-size:2rem;line-height:1;margin-bottom:8px}
+    .scale-range{color:var(--muted);font-size:.9rem;font-weight:600}
+
+    .code-panel{background:var(--paper);border:2px solid #1a1f2b;border-radius:var(--radius);padding:20px;box-shadow:6px 6px 0 rgba(230,36,41,.10);margin-top:20px}
+    .cmd{margin:0;padding:18px;background:#0d1118;color:#eef3ff;border-radius:12px;overflow:auto;font-size:.84rem;line-height:1.8;border:2px solid #24314f}
+    .file-links{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px;font-size:.9rem;font-weight:700}
+    .ex-table td:nth-child(2){font-family:var(--mono);font-size:.8rem;color:#2a3550}
+
+    .personal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+    .footer{padding:30px 0 44px;color:#d7deea;font-size:.88rem;background:#0b0d12;border-top:4px solid var(--red)}
+    .footer-inner{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:4px}
+    .footer strong{color:#fff}
+
+    @media (max-width:980px){.task-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.server-layout,.personal-grid{grid-template-columns:1fr}.scale-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+    @media (max-width:680px){.task-grid,.stats,.scale-grid{grid-template-columns:1fr}.nav-right{margin-left:0;width:100%}.topbar-inner{flex-wrap:wrap}.route-desc{display:none}h1{font-size:3rem}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="../index.html">AB.</a>
+      <nav class="nav" aria-label="Primary">
+        <a href="#tasks">Four tasks</a>
+        <a href="#calculator">Challenge</a>
+        <a href="#exercises">Exercises 1-4</a>
+        <a href="#personal-node">Personal page</a>
+        <a class="nav-right" href="../index.html">← Back</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main-content">
+    <section class="hero">
+      <div class="wrap">
+        <p class="eyebrow">WEEK 14_2 <span class="sep">/</span> NODE.JS CHALLENGE</p>
+        <h1>Grades in.<br><span class="muted">Report out.</span></h1>
+        <p class="hero-lead">Complete the four Friday tasks: build an HTTP server, finish the grades challenge, practice the core Node.js exercises, and update the personal coursework page.</p>
+        <div class="hero-meta">
+          <div><span class="meta-label">Student</span><span class="meta-value">Abu Bakr Kamolov</span></div>
+          <div><span class="meta-label">Student ID</span><span class="meta-value">202537260</span></div>
+          <div class="steps"><span class="step"><b>1</b> Enter scores</span><span class="step"><b>2</b> Calculate</span><span class="step"><b>3</b> Save report</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="tasks">
+      <div class="wrap">
+        <p class="kicker">Required deliverables</p>
+        <h2>Four tasks · 25% each</h2>
+        <p class="section-desc">A complete Week 14_2 submission includes server work, the challenge, exercises, and the personal-page update.</p>
+        <div class="task-grid">
+          <article class="card"><p class="card-num">01 · 25%</p><h3>Simple Node server</h3><p>Built-in <code>http</code> server with GET routes, JSON response, 404 handling, and an environment-controlled port.</p><a class="card-link" href="#server">Open server ↓</a></article>
+          <article class="card"><p class="card-num">02 · 25%</p><h3>Practice Challenge</h3><p>Input student scores, calculate averages and letter grades, validate data, and export <code>grades.json</code>.</p><a class="card-link" href="#calculator">Open challenge ↓</a></article>
+          <article class="card"><p class="card-num">03 · 25%</p><h3>Practice Exercises 1-4</h3><p>File reading, CommonJS modules, directory listing, and a <code>.gitignore</code> check.</p><a class="card-link" href="#exercises">View exercises ↓</a></article>
+          <article class="card"><p class="card-num">04 · 25%</p><h3>Personal page update</h3><p>Visible Node.js coursework elements: server concepts, live lab, and project evidence.</p><a class="card-link" href="#personal-node">Review update ↓</a></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="server">
+      <div class="wrap">
+        <p class="kicker">Lab · Simple Node server</p>
+        <h2>Check every route.</h2>
+        <p class="section-desc">This page calls the real local Node server running at <code id="server-origin-label">http://127.0.0.1:3000</code> (started with <code>npm run start</code>, port from <code>.env</code>).</p>
+        <div class="server-layout">
+          <div class="panel">
+            <div class="panel-head"><p class="panel-title">Routes</p><span class="port-pill">PORT <strong>3000</strong> from <code>.env</code></span></div>
+            <div class="route-list" id="route-list">
+              <button class="route-btn active" data-path="/" data-label="Welcome"><span class="method">GET</span><span class="route-path">/</span><span class="route-desc">Welcome text</span></button>
+              <button class="route-btn" data-path="/time" data-label="Current ISO time"><span class="method">GET</span><span class="route-path">/time</span><span class="route-desc">Current ISO time</span></button>
+              <button class="route-btn" data-path="/data" data-label="JSON file"><span class="method">GET</span><span class="route-path">/data</span><span class="route-desc">JSON file (fs)</span></button>
+              <button class="route-btn" data-path="/other" data-label="404"><span class="method">GET</span><span class="route-path">/other</span><span class="route-desc">404 Not Found</span></button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head"><p class="panel-title">Live response</p><span class="port-pill" id="response-label">GET /</span></div>
+            <div class="preview">
+              <div class="status-line"><span class="dot" id="status-dot"></span><span class="status-code" id="status-code">Not run yet</span><span id="status-text">Choose a route to preview its response.</span></div>
+              <pre class="response-box" id="response-box">Click a route to send a real request to the Node server.</pre>
+              <p class="hint">Server file: <a href="./node-lab/server.js">node-lab/server.js</a> · Data: <a href="./node-lab/data.json">node-lab/data.json</a> · Env: <a href="./node-lab/.env.example">.env.example</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="calculator">
+      <div class="wrap">
+        <p class="kicker">01 / students.json</p>
+        <h2>Enter the class.</h2>
+        <p class="section-desc">Edit names and three scores per student. Scores must be numbers from 0 to 100. The report recalculates live.</p>
+        <div class="toolbar">
+          <button class="btn" id="download-students" type="button">Download students.json</button>
+          <button class="btn" id="download-grades" type="button">Download grades.json</button>
+          <button class="btn primary" id="reset-sample" type="button">Reset sample data</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Score 1</th><th>Score 2</th><th>Score 3</th></tr></thead>
+            <tbody id="students-body"></tbody>
+          </table>
+        </div>
+        <p class="muted-note">This mirrors the Node script: <code>node challenge/grades.js challenge/students.json challenge/grades.json</code>.</p>
+
+        <div style="margin-top:34px">
+          <p class="kicker">02 / grades.json</p>
+          <h2>Review the results.</h2>
+          <p class="section-desc">The class average and grade counts are recalculated whenever you edit a score.</p>
+        </div>
+        <div class="stats" style="margin-top:20px">
+          <div class="stat"><span class="stat-label">Students</span><div class="stat-value" id="stat-students">—</div></div>
+          <div class="stat"><span class="stat-label">Class average</span><div class="stat-value" id="stat-average">—</div></div>
+          <div class="stat"><span class="stat-label">Passing</span><div class="stat-value" id="stat-passing">—</div></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student</th><th>Average</th><th>Grade</th></tr></thead>
+            <tbody id="results-body"></tbody>
+          </table>
+        </div>
+
+        <div style="margin-top:34px">
+          <p class="kicker">Grading scale</p>
+          <h2>Five grade boundaries.</h2>
+          <p class="section-desc">A score on a boundary receives the higher grade.</p>
+          <div class="scale-grid">
+            <div class="scale-card"><div class="scale-grade">A</div><div class="scale-range">90-100</div></div>
+            <div class="scale-card"><div class="scale-grade">B</div><div class="scale-range">80-89</div></div>
+            <div class="scale-card"><div class="scale-grade">C</div><div class="scale-range">70-79</div></div>
+            <div class="scale-card"><div class="scale-grade">D</div><div class="scale-range">60-69</div></div>
+            <div class="scale-card"><div class="scale-grade">F</div><div class="scale-range">Below 60</div></div>
+          </div>
+        </div>
+
+        <div class="code-panel">
+          <p class="kicker">03 / Run the script</p>
+          <h2 style="font-size:1.8rem;margin-bottom:14px">Make the JSON report.</h2>
+          <pre class="cmd">cd week14-2
+npm run grades
+# or: node challenge/grades.js challenge/students.json challenge/grades.json</pre>
+          <div class="file-links">
+            <a href="./challenge/students.json">challenge/students.json</a>
+            <a href="./challenge/grades.json">challenge/grades.json (generated)</a>
+            <a href="./challenge/grades.js">challenge/grades.js</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="exercises">
+      <div class="wrap">
+        <p class="kicker">Practice · Exercises 1-4</p>
+        <h2>Run the Node.js labs.</h2>
+        <p class="section-desc">Run each exercise from the <code>week14-2</code> folder. Source files are linked.</p>
+        <div class="table-wrap" style="margin-top:20px">
+          <table class="ex-table">
+            <thead><tr><th>Exercise</th><th>Run command</th><th>Source</th></tr></thead>
+            <tbody>
+              <tr><td><strong>01 · File read</strong></td><td>npm run exercise:read-file</td><td><a href="./exercises/e1-read-file.js">Read JSON synchronously and asynchronously</a></td></tr>
+              <tr><td><strong>02 · Modules</strong></td><td>npm run exercise:modules</td><td><a href="./exercises/e2-modules/main.js">Use CommonJS exports and imports</a></td></tr>
+              <tr><td><strong>03 · List files</strong></td><td>npm run exercise:list-files</td><td><a href="./exercises/e3-list-files.js">List and measure directory contents</a></td></tr>
+              <tr><td><strong>04 · Gitignore</strong></td><td>npm run exercise:gitignore</td><td><a href="./exercises/e4-gitignore.js">Verify node_modules/ is ignored</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="personal-node">
+      <div class="wrap">
+        <p class="kicker">Personal page update</p>
+        <h2>Node.js belongs in the portfolio.</h2>
+        <p class="section-desc">This page now documents the server, challenge, exercises, and coursework evidence for Week 14_2.</p>
+        <div class="personal-grid">
+          <article class="card"><p class="card-num">Server-side JavaScript</p><h3>Runtime, not browser</h3><p>The server uses Node's built-in <code>http</code>, <code>fs/promises</code>, <code>path</code>, and <code>dotenv</code> modules — no DOM, real file and network access.</p></article>
+          <article class="card"><p class="card-num">Runnable coursework</p><h3>Live local evidence</h3><p>The Node server runs locally on port 3000 and this page fetches its real responses. The grades script and all four exercises run from the command line.</p></article>
+          <article class="card"><p class="card-num">Submitted evidence</p><h3>Source + output</h3><p>Source files, CLI commands, editable grade calculator, sample JSON, and generated <code>grades.json</code> are all visible.</p></article>
+        </div>
+        <div class="file-links" style="margin-top:20px">
+          <a href="../index.html">← Back to Assignments</a>
+          <a href="../week14-1/">Week 14_1 · API Portfolio</a>
+          <a href="https://github.com/mrabubakrkamolov">GitHub profile</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="wrap footer-inner">
+      <div><strong>Abu Bakr Kamolov</strong> · Week 14_2 Node.js Challenge</div>
+      <div>Student ID 202537260</div>
+    </div>
+  </footer>
+
+  <script>
+    // ---------- Live server route demo ----------
+    const SERVER_ORIGIN = 'http://127.0.0.1:3000';
+    const routeButtons = Array.from(document.querySelectorAll('.route-btn'));
+    const responseLabel = document.getElementById('response-label');
+    const responseBox = document.getElementById('response-box');
+    const statusDot = document.getElementById('status-dot');
+    const statusCode = document.getElementById('status-code');
+    const statusText = document.getElementById('status-text');
+
+    async function runRoute(path, label) {
+      responseLabel.textContent = 'GET ' + path;
+      statusDot.className = 'dot';
+      statusCode.textContent = 'Loading...';
+      statusText.textContent = 'Requesting ' + SERVER_ORIGIN + path;
+      responseBox.textContent = 'Loading...';
+      try {
+        const res = await fetch(SERVER_ORIGIN + path);
+        const text = await res.text();
+        let body = text;
+        try { body = JSON.stringify(JSON.parse(text), null, 2); } catch (_) {}
+        statusDot.className = 'dot ' + (res.ok ? 'ok' : 'err');
+        statusCode.textContent = String(res.status);
+        statusText.textContent = res.ok ? (label + ' - response received') : ('Error response (' + res.status + ')');
+        responseBox.textContent = body;
+      } catch (err) {
+        statusDot.className = 'dot err';
+        statusCode.textContent = 'Network error';
+        statusText.textContent = 'Could not reach the local Node server.';
+        responseBox.textContent = 'Could not connect to ' + SERVER_ORIGIN + path + '\n\nMake sure the server is running:\n  cd week14-2\n  npm run start\n\n' + err.message;
+      }
+    }
+
+    routeButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        routeButtons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        runRoute(btn.dataset.path, btn.dataset.label || btn.dataset.path);
+      });
+    });
+    // auto-run first route
+    runRoute('/', 'Welcome');
+
+    // ---------- Grades calculator ----------
+    const sampleStudents = [
+      { name: 'Abu Bakr Kamolov', scores: [92, 88, 95] },
+      { name: 'Student 02', scores: [78, 83, 81] },
+      { name: 'Student 03', scores: [89, 94, 91] },
+      { name: 'Student 04', scores: [68, 72, 65] },
+      { name: 'Student 05', scores: [55, 61, 58] }
+    ];
+
+    let students = JSON.parse(JSON.stringify(sampleStudents));
+    const studentsBody = document.getElementById('students-body');
+    const resultsBody = document.getElementById('results-body');
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function gradeFor(avg) {
+      if (avg >= 90) return 'A';
+      if (avg >= 80) return 'B';
+      if (avg >= 70) return 'C';
+      if (avg >= 60) return 'D';
+      return 'F';
+    }
+
+    function renderStudents() {
+      studentsBody.innerHTML = students.map((s, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><input class="cell-input name-input" data-i="${i}" data-field="name" value="${escapeHtml(s.name)}" /></td>
+          <td><input class="cell-input num" data-i="${i}" data-field="s0" type="number" min="0" max="100" value="${s.scores[0]}" /></td>
+          <td><input class="cell-input num" data-i="${i}" data-field="s1" type="number" min="0" max="100" value="${s.scores[1]}" /></td>
+          <td><input class="cell-input num" data-i="${i}" data-field="s2" type="number" min="0" max="100" value="${s.scores[2]}" /></td>
+        </tr>`).join('');
+
+      studentsBody.querySelectorAll('input').forEach(inp => {
+        inp.addEventListener('input', (e) => {
+          const i = Number(e.target.dataset.i);
+          const f = e.target.dataset.field;
+          if (f === 'name') students[i].name = e.target.value;
+          else {
+            const idx = Number(f.slice(1));
+            const v = e.target.value === '' ? 0 : Number(e.target.value);
+            students[i].scores[idx] = v;
+          }
+          renderResults();
+        });
+      });
+    }
+
+    function calculate() {
+      const results = students.map(s => {
+        const scores = s.scores.map(n => Number(n) || 0);
+        const avg = scores.reduce((a,b) => a+b, 0) / 3;
+        return { name: (s.name || '').trim() || 'Unnamed', average: Number(avg.toFixed(2)), grade: gradeFor(avg) };
+      });
+      const classAverage = results.length ? Number((results.reduce((a,r)=>a+r.average,0) / results.length).toFixed(2)) : 0;
+      const passing = results.filter(r => r.grade !== 'F').length;
+      const gradeCounts = {A:0,B:0,C:0,D:0,F:0};
+      results.forEach(r => gradeCounts[r.grade]++);
+      return { results, classAverage, passing, gradeCounts };
+    }
+
+    function renderResults() {
+      const { results, classAverage, passing } = calculate();
+      document.getElementById('stat-students').textContent = String(results.length);
+      document.getElementById('stat-average').textContent = String(classAverage);
+      document.getElementById('stat-passing').textContent = String(passing);
+      resultsBody.innerHTML = results.map(r => `
+        <tr>
+          <td>${escapeHtml(r.name)}</td>
+          <td>${r.average.toFixed(2)}</td>
+          <td><span class="grade-pill grade-${r.grade}">${r.grade}</span></td>
+        </tr>`).join('');
+    }
+
+    function downloadJson(filename, data) {
+      const blob = new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById('download-students').addEventListener('click', () => {
+      const clean = students.map(s => ({ name: s.name, scores: s.scores.map(n => Number(n) || 0) }));
+      downloadJson('students.json', clean);
+    });
+    document.getElementById('download-grades').addEventListener('click', () => {
+      const { results, classAverage, gradeCounts } = calculate();
+      downloadJson('grades.json', { students: results, classAverage, gradeCounts });
+    });
+    document.getElementById('reset-sample').addEventListener('click', () => {
+      students = JSON.parse(JSON.stringify(sampleStudents));
+      renderStudents();
+      renderResults();
+    });
+
+    renderStudents();
+    renderResults();
+  </script>
+</body>
+</html>
